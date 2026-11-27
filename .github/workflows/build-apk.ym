@@ -26,7 +26,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -o Tiriri_Scalper_Android_Project.zip -d .
+          unzip -o 'Tiriri_Scalper_Android_Project(1).zip' -d .
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
