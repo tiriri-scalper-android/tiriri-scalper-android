@@ -1,0 +1,99 @@
+Tiriri Scalper Mobile :root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--line:#2b3a52;--blue:#65a8ff;--green:#31c48d;--red:#ff6b78;--amber:#f4c15d} *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif} main{max-width:720px;margin:auto;padding:18px 14px 36px}.top{display:flex;align-items:center;gap:12px;margin:4px 0 18px}.logo{width:46px;height:46px;border-radius:14px;background:#1e3b61;display:grid;place-items:center;font-size:23px}.sub{color:var(--muted);font-size:12px} h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002} .row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);border-radius:12px;padding:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:17px;margin-top:4px;overflow-wrap:anywhere} label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c1728;color:var(--text);font-size:15px;min-width:0} button{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:#071426;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#263951;color:var(--text);border:1px solid #3b506d}button:disabled{opacity:.5} .full{width:100%;margin-top:12px}.signal{border-radius:14px;padding:16px;background:#1b2a40;border:1px solid var(--line)}.signal strong{font-size:25px;letter-spacing:.4px}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--amber)} .note{color:var(--muted);font-size:12px;line-height:1.5}.warning{border-left:3px solid var(--amber);padding:9px 11px;background:#2a261b;border-radius:8px;color:#f5dfad;font-size:12px;line-height:1.5}.good{color:var(--green)}.bad{color:var(--red)} .hidden{display:none}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}a{color:#8fc1ff}footer{font-size:11px;color:var(--muted);text-align:center;margin:20px 0} @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.metric strong{font-size:15px}}
+
+📈
+
+TIRIRI SCALPER
+
+Gold signal assistant · HFM MT5 · M5 · v2.0
+
+Manual trade assistant — no automatic execution. Tiriri does not log in to HFM or place orders. It analyses Twelve Data candles and prepares a trade plan. Always use the live HFM MT5 quote and verify symbol contract specifications. Market-data prices can differ from HFM.
+
+Market data connection
+
+Twelve Data API key
+
+Get a key at Twelve Data. Free Basic has limited requests and is for testing/development; check its current terms. Your key is stored only in this browser on this phone.
+
+Forex pairGOLD (XAU/USD)EUR/USDGBP/USD
+
+Timeframe5 minutes
+
+Fetch latest candles & analyse
+
+Not connected. Add your API key to begin.
+
+Latest signal
+
+No data yet
+
+TIRIRI SCALPER · EMA 9/21 + RSI 14 + ATR 14
+
+WAIT
+
+Fetch market data to calculate a signal from completed M5 candles.
+
+Last closed price—
+
+RSI (14)—
+
+EMA 9 / EMA 21—
+
+ATR (14)—
+
+Trade plan calculator
+
+Risk defaults to 1%. Lot sizing uses the tick size and tick value you read from HFM MT5 Specification. These values differ by instrument and account type, so they are deliberately not guessed.
+
+Demo balance (USD)
+
+Risk per trade (%)
+
+Trade directionBUYSELL
+
+HFM entry price
+
+HFM tick size
+
+HFM tick value per 1.00 lot (USD)
+
+HFM minimum volume (lots)
+
+HFM volume step (lots)
+
+Stop Loss price—
+
+Take Profit price (1:1.5)—
+
+Risk budget (1%)$0.00
+
+Calculated volume—
+
+Stop distance—
+
+Estimated loss at minimum lot—
+
+Fetch market data, enter the current HFM price and copy the exact tick specifications from MT5. No lot size will be estimated until those details are supplied.
+
+Calculate trade plan
+
+Before you confirm a trade in HFM
+
+Use this checklist every time. A signal is not a guarantee.
+
+☐ Signal is BUY or SELL, not WAIT.
+
+☐ Confirm the same direction and current quote on your HFM XAUUSD M5 chart.
+
+☐ The M5 candle has closed and the spread is acceptable.
+
+☐ Tick size, tick value, minimum volume and volume step match HFM MT5 Specification.
+
+☐ The minimum tradable volume risks no more than your risk budget.
+
+☐ Enter the calculated SL and TP in MT5 before confirming the order.
+
+☐ Stop opening new trades if daily losses reach 3% of starting demo equity.
+
+The app only calculates a plan. It cannot guarantee the fill price or the actual loss: spread, commission, slippage and gaps can increase risk. If the minimum lot is too large for your 1% risk limit, skip the trade.
+
+Tiriri Scalper Mobile v2.0 · Educational tool, not financial advice. No trade execution, account login, or guaranteed results. const $ = id => document.getElementById(id); let latestATR = null, latestClose = null, latestSignal = "WAIT"; const fmt = (n,d=5) => Number.isFinite(n) ? n.toFixed(d) : "—"; function ema(values, period){ if(values.length < period) return []; const out = Array(values.length).fill(null); let sum=0; for(let i=0;i<period;i++) sum+=values[i]; let prev=sum/period; out[period-1]=prev; const k=2/(period+1); for(let i=period;i<values.length;i++){prev=values[i]k+prev(1-k);out[i]=prev;} return out; } function rsi(values, period=14){ const out=Array(values.length).fill(null); if(values.length<=period) return out; let gains=0,losses=0; for(let i=1;i<=period;i++){const ch=values[i]-values[i-1];gains+=Math.max(ch,0);losses+=Math.max(-ch,0);} let ag=gains/period, al=losses/period; out[period]=al===0?100:100-100/(1+ag/al); for(let i=period+1;i<values.length;i++){ const ch=values[i]-values[i-1]; ag=(ag*(period-1)+Math.max(ch,0))/period; al=(al*(period-1)+Math.max(-ch,0))/period; out[i]=al===0?100:100-100/(1+ag/al); } return out; } function atr(bars,period=14){ const tr=bars.map((b,i)=>i===0?b.h-b.l:Math.max(b.h-b.l,Math.abs(b.h-bars[i-1].c),Math.abs(b.l-bars[i-1].c))); const out=Array(bars.length).fill(null); if(bars.length<=period)return out; let v=0;for(let i=1;i<=period;i++)v+=tr[i];v/=period;out[period]=v; for(let i=period+1;i<bars.length;i++){v=(v*(period-1)+tr[i])/period;out[i]=v;}return out; } function recalc(){ const bal=Number($("balance").value),risk=Number($("risk").value); const entry=Number($("entry").value),tickSize=Number($("ticksize").value); const tickValue=Number($("tickvalue").value),minLot=Number($("minlot").value),step=Number($("volstep").value); const side=$("side").value, cash=balrisk/100; $("riskCash").textContent="$"+fmt(cash,2); ["slPrice","tpPrice","stopDistance","minLotRisk","lots"].forEach(id=>$(id).textContent="—"); if(!Number.isFinite(latestATR)||latestATR<=0){$("lotWarning").textContent="Fetch valid market candles first. No trade plan is available yet.";return;} const stopDistance=latestATR1.5, targetDistance=stopDistance1.5; $("stopDistance").textContent=fmt(stopDistance, $("symbol").value==="XAU/USD"?2:5); if(!(entry>0)){ $("lotWarning").textContent="Enter the current XAUUSD price from HFM MT5. The Twelve Data candle close is not your HFM execution price.";return; } const sl=side==="BUY"?entry-stopDistance:entry+stopDistance; const tp=side==="BUY"?entry+targetDistance:entry-targetDistance; const digits=$("symbol").value==="XAU/USD"?2:5; $("slPrice").textContent=fmt(sl,digits); $("tpPrice").textContent=fmt(tp,digits); if(latestSignal!=="BUY" && latestSignal!=="SELL"){ $("lotWarning").textContent="Current signal is WAIT. Do not open a trade. The displayed SL/TP is only a preview; position size is withheld until a BUY or SELL signal appears."; return; } if(!(tickSize>0&&tickValue>0&&minLot>0&&step>0)){ $("lotWarning").textContent="Enter all four HFM Specification values: tick size, tick value, minimum volume and volume step. Until then, position size is intentionally not calculated.";return; } const ticksToSL=stopDistance/tickSize; const lossPerLot=ticksToSLtickValue; const minRisk=lossPerLotminLot; $("minLotRisk").textContent="$"+fmt(minRisk,2); const rawLots=cash/lossPerLot; const lots=Math.floor((rawLots+1e-10)/step)step; const lotDecimals=Math.max(0,Math.min(6,(String(step).split(".")[1]||"").length)); if(lots+1e-10<minLot){ $("lots").textContent="Below minimum"; $("lotWarning").textContent=SKIP TRADE. At HFM's minimum volume (${minLot} lots), estimated loss at SL is $${fmt(minRisk,2)}, above your $${fmt(cash,2)} risk budget. Do not increase risk to force a trade.; return; } const rounded=Number(lots.toFixed(lotDecimals)); $("lots").textContent=rounded.toFixed(lotDecimals)+" lots"; $("lotWarning").textContent=Estimated planned loss at SL: $${fmt(lossPerLot*rounded,2)} before spread, commission and slippage. Confirm every value in MT5. This is a calculation, not an order.; } async function fetchData(){ const key=$("apikey").value.trim(); if(!key){$("status").textContent="Enter a Twelve Data API key first.";return;} localStorage.setItem("tiriri_td_key",key); $("fetch").disabled=true;$("status").textContent="Loading 5-minute candles…"; try{ const symbol=$("symbol").value; const apiSymbol=symbol==="XAU/USD"?"XAU/USD":symbol; const url=https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(apiSymbol)}&interval=5min&outputsize=150&timezone=UTC&apikey=${encodeURIComponent(key)}; const response=await fetch(url); const data=await response.json(); if(!response.ok||data.status==="error"||!Array.isArray(data.values)) throw new Error(data.message||"Market data request failed. Check API key and plan access."); const bars=data.values.map(v=>({t:v.datetime,o:+v.open,h:+v.high,l:+v.low,c:+v.close})).filter(b=>[b.o,b.h,b.l,b.c].every(Number.isFinite)).sort((a,b)=>new Date(a.t)-new Date(b.t)); const now=Date.now(); const closed=bars.filter(b=>new Date(b.t.replace(" ","T")+"Z").getTime()+5601000<=now); if(closed.length<40) throw new Error("Not enough completed candles returned. Try again later or check data access."); const closes=closed.map(b=>b.c), e9=ema(closes,9),e21=ema(closes,21),rr=rsi(closes,14),aa=atr(closed,14); const i=closed.length-1, p=i-1; latestATR=aa[i];latestClose=closes[i]; let sig="WAIT",reason="No fresh EMA crossover with RSI confirmation on the latest completed candle."; const bull=e9[p]<=e21[p]&&e9[i]>e21[i]&&rr[i]>=52; const bear=e9[p]>=e21[p]&&e9[i]<e21[i]&&rr[i]<=48; if(bull){sig="BUY";reason="EMA 9 crossed above EMA 21 and RSI is at least 52. Confirm spread and price on HFM.";} if(bear){sig="SELL";reason="EMA 9 crossed below EMA 21 and RSI is at most 48. Confirm spread and price on HFM.";} latestSignal=sig; $("signal").textContent=sig;$("signal").className=sig.toLowerCase(); $("reason").textContent=reason; $("barTime").textContent=closed[i].t+" UTC"; $("price").textContent=fmt(closes[i],symbol==="XAU/USD"?2:5); $("rsi").textContent=fmt(rr[i],1); $("emas").textContent=fmt(e9[i],5)+" / "+fmt(e21[i],5); $("atr").textContent=fmt(aa[i],5); if(sig==="BUY"||sig==="SELL") $("side").value=sig; $("status").textContent=Updated from Twelve Data · ${closed.length} completed candles · ${new Date().toLocaleTimeString()}. Data may differ from HFM.; recalc(); }catch(e){$("status").textContent="Error: "+e.message;} finally{$("fetch").disabled=false;} } $("fetch").addEventListener("click",fetchData); $("recalc").addEventListener("click",recalc); ["balance","risk","side","entry","ticksize","tickvalue","minlot","volstep","symbol"].forEach(id=>$(id).addEventListener("input",recalc)); const saved=localStorage.getItem("tiriri_td_key");if(saved)$("apikey").value=saved;
