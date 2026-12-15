@@ -214,6 +214,14 @@ async function fetchData(){
   let scoreText=`BUY ${bullScore}/5 · SELL ${bearScore}/5`;
   if(bull){sig="BUY";scoreText=`BUY setup ${bullScore}/5`;reason=`BUY setup passed ${bullScore} of 5 checks: EMA 9 above EMA 21, price above EMA 50, RSI in bullish range, EMA 21 rising and ADX at least 18. Confirm spread and live price on HFM. Repeated refreshes are not separate trade entries.`;}
   if(bear){sig="SELL";scoreText=`SELL setup ${bearScore}/5`;reason=`SELL setup passed ${bearScore} of 5 checks: EMA 9 below EMA 21, price below EMA 50, RSI in bearish range, EMA 21 falling and ADX at least 18. Confirm spread and live price on HFM. Repeated refreshes are not separate trade entries.`;}
+    // Countertrend protection
+  const bullishCandle=closed[i].c>closed[i].o;
+  const strongBullishCandle=bullishCandle && (closed[i].c-closed[i].o)>=latestATR*0.65;
+  const bullishCountertrend=(e9[i]>e21[i]) || rr[i]>=50 || strongBullishCandle;
+  if(sig==="SELL" && bullishCountertrend){
+    sig="WAIT";
+    reason=`WAIT — COUNTERTREND WARNING. Bearish setup still scores ${bearScore}/5, but bullish momentum conflict detected. Do not treat the earlier SELL setup as an entry signal. Wait for bearish conditions to re-establish on completed candles and confirm HFM price/spread.`;
+  }
   latestSignal=sig;
   $("signal").textContent=sig;$("signal").className=sig.toLowerCase();
   $("reason").textContent=reason;
