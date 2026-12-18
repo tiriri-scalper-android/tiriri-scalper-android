@@ -30,9 +30,9 @@ jobs:
             throw "MetaEditor installation was not found."
           }
 
-               - name: Compile EA
-          shell: pwsh
-          run: |
+      - name: Compile EA
+        shell: pwsh
+        run: |
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
           $target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
           $editor = "C:\MT5\metaeditor64.exe"
