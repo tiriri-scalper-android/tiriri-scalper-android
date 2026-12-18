@@ -38,7 +38,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "C:\MT5\MQL5\Experts" | Out-Null
           Copy-Item $source $target
           $editor = "C:\MT5\metaeditor64.exe"
-          Start-Process $editor -ArgumentList "/compile:$target","/log" -Wait
+          & $editor "/compile:$target" "/log"
           $log = "$target.log"
           if (!(Test-Path $log)) {
             throw "Compilation log was not created."
