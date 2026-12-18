@@ -30,26 +30,39 @@ jobs:
             throw "MetaEditor installation was not found."
           }
 
-      - name: Compile EA
-        shell: pwsh
-        run: |
+               - name: Compile EA
+          shell: pwsh
+          run: |
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
           $target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
+          $editor = "C:\MT5\metaeditor64.exe"
+
           New-Item -ItemType Directory -Force -Path "C:\MT5\MQL5\Experts" | Out-Null
           Copy-Item $source $target
-          $editor = "C:\MT5\metaeditor64.exe"
-          Start-Process -FilePath $editor -ArgumentList @("/compile:$target", "/log") -Wait
 
-          Write-Host "Searching for MetaEditor logs and compiled files..."
+          Write-Host "Starting MetaEditor compilation..."
+          $arguments = "/compile:`"$target`" /log"
+          $process = Start-Process -FilePath $editor -ArgumentList $arguments -Wait -PassThru
+          Write-Host "MetaEditor exit code: $($process.ExitCode)"
 
-          Get-ChildItem "C:\MT5" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue |
-          Select-Object FullName, Length
+          Write-Host "Checking MT5 installation..."
+          Get-ChildItem "C:\MT5\MQL5\Experts" -Force | Select-Object FullName, Length
 
-          $ex5 = Get-ChildItem "C:\MT5" -Recurse -Filter "TiririScalper.ex5" -ErrorAction SilentlyContinue |
-          Select-Object -First 1
+          Write-Host "Searching MT5 installation..."
+          Get-ChildItem "C:\MT5" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
+
+          Write-Host "Searching MetaQuotes AppData..."
+          if (Test-Path "$env:APPDATA\MetaQuotes") {
+            Get-ChildItem "$env:APPDATA\MetaQuotes" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
+          }
+
+          Write-Host "Searching repository workspace..."
+          Get-ChildItem "$env:GITHUB_WORKSPACE" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
+
+          $ex5 = Get-ChildItem "C:\MT5" -Recurse -Filter "TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object -First 1
 
           if (!$ex5) {
-          throw "Compiled EX5 file was not found."
+            throw "Compiled EX5 file was not found. Check the diagnostic output above."
           }
 
           Write-Host "Compiled file found: $($ex5.FullName)"
