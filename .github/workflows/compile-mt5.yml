@@ -34,8 +34,9 @@ jobs:
         shell: pwsh
         run: |
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
-          $target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
-          Copy-Item $source $target
+$target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
+New-Item -ItemType Directory -Force -Path "C:\MT5\MQL5\Experts" | Out-Null
+Copy-Item $source $target
           $editor = "C:\MT5\metaeditor64.exe"
           Start-Process $editor -ArgumentList "/compile:$target","/log" -Wait
           $log = "$target.log"
