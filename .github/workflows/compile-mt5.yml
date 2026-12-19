@@ -26,9 +26,12 @@ jobs:
         shell: pwsh
         run: |
           Start-Process "$env:RUNNER_TEMP\mt5setup.exe" -ArgumentList '/auto','/path:C:\MT5' -Wait
+
           if (!(Test-Path "C:\MT5\metaeditor64.exe")) {
             throw "MetaEditor installation was not found."
           }
+
+          Write-Host "MetaTrader 5 installed successfully."
 
       - name: Compile EA
         shell: pwsh
@@ -36,39 +39,40 @@ jobs:
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
           $target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
           $editor = "C:\MT5\metaeditor64.exe"
+          $experts = "C:\MT5\MQL5\Experts"
 
-          New-Item -ItemType Directory -Force -Path "C:\MT5\MQL5\Experts" | Out-Null
-          Copy-Item $source $target
-
-          Write-Host "Starting MetaEditor compilation..."
-          $arguments = "/compile:`"$target`" /log"
-          $process = Start-Process -FilePath $editor -ArgumentList $arguments -Wait -PassThru
-          Write-Host "MetaEditor exit code: $($process.ExitCode)"
-
-          Write-Host "Checking MT5 installation..."
-          Get-ChildItem "C:\MT5\MQL5\Experts" -Force | Select-Object FullName, Length
-
-          Write-Host "Searching MT5 installation..."
-          Get-ChildItem "C:\MT5" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
-
-          Write-Host "Searching MetaQuotes AppData..."
-          if (Test-Path "$env:APPDATA\MetaQuotes") {
-            Get-ChildItem "$env:APPDATA\MetaQuotes" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
+          if (!(Test-Path $source)) {
+            throw "TiririScalper.mq5 source file was not found."
           }
 
-          Write-Host "Searching repository workspace..."
-          Get-ChildItem "$env:GITHUB_WORKSPACE" -Recurse -Include "*.log","TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object FullName, Length
+          New-Item -ItemType Directory -Force -Path $experts | Out-Null
+          Copy-Item $source $target -Force
+
+          Write-Host "Starting MetaEditor compilation..."
+
+          $arguments = "/compile:`"$target`" /log"
+          $process = Start-Process -FilePath $editor -ArgumentList $arguments -Wait -PassThru
+
+          Write-Host "MetaEditor exit code: $($process.ExitCode)"
+
+          Write-Host "Checking compiled files..."
+
+          Get-ChildItem $experts -Force | Select-Object Name, Length
 
           $ex5 = Get-ChildItem "C:\MT5" -Recurse -Filter "TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object -First 1
 
           if (!$ex5) {
-            throw "Compiled EX5 file was not found. Check the diagnostic output above."
+            throw "Compiled EX5 file was not found. Compilation needs further investigation."
           }
 
-          Write-Host "Compiled file found: $($ex5.FullName)"
+          Write-Host "SUCCESS: Compiled robot found."
+          Write-Host $ex5.FullName
+
+          Copy-Item $ex5.FullName "$env:GITHUB_WORKSPACE\TiririScalper.ex5" -Force
 
       - name: Save compiled robot
         uses: actions/upload-artifact@v4
         with:
           name: Tiriri-Scalper-MT5
-          path: C:\MT5\MQL5\Experts\TiririScalper.ex5
+          path: TiririScalper.ex5
+          if-no-files-found: error
