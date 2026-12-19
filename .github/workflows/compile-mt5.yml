@@ -30,125 +30,62 @@ jobs:
           $editor = "C:\MT5\metaeditor64.exe"
 
           if (!(Test-Path $editor)) {
-            throw "MetaEditor installation was not found."
+            throw "MetaEditor was not found."
           }
 
-          Write-Host "MetaTrader 5 installed successfully."
-
-      - name: Prepare MT5 standard libraries
-        shell: pwsh
-        run: |
-          $installRoot = "C:\MT5"
-          $includeSource = "$installRoot\MQL5\Include"
-          $tradeLibrary = "$includeSource\Trade\Trade.mqh"
-
-          if (!(Test-Path $tradeLibrary)) {
-            Write-Host "Searching installation for Trade.mqh..."
-
-            $found = Get-ChildItem $installRoot -Recurse -Filter "Trade.mqh" -File -ErrorAction SilentlyContinue |
-              Select-Object -First 1
-
-            if (!$found) {
-              throw "Trade.mqh was not found in the MT5 installation."
-            }
-
-            $includeSource = Split-Path (Split-Path $found.FullName -Parent) -Parent
-            $tradeLibrary = $found.FullName
-          }
-
-          Write-Host "Standard library found:"
-          Write-Host $tradeLibrary
-
-          $terminalDataRoot = Join-Path $env:APPDATA "MetaQuotes\Terminal"
-
-          if (!(Test-Path $terminalDataRoot)) {
-            New-Item -ItemType Directory -Force -Path $terminalDataRoot | Out-Null
-          }
-
-          $dataFolders = Get-ChildItem $terminalDataRoot -Directory
-
-          if (!$dataFolders) {
-            throw "MetaTrader data folder was not created."
-          }
-
-          foreach ($folder in $dataFolders) {
-            $destination = Join-Path $folder.FullName "MQL5\Include"
-
-            New-Item -ItemType Directory -Force -Path $destination | Out-Null
-
-            Copy-Item "$includeSource\*" $destination -Recurse -Force
-
-            Write-Host "Libraries copied to:"
-            Write-Host $destination
-          }
-
-          Write-Host "Checking standard trading library..."
-
-          $checks = Get-ChildItem $terminalDataRoot -Recurse -Filter "Trade.mqh" -File -ErrorAction SilentlyContinue
-
-          if (!$checks) {
-            throw "Trade.mqh could not be installed into the MetaTrader data folder."
-          }
-
-          $checks | Select-Object FullName, Length
+          Write-Host "MetaEditor installation verified."
 
       - name: Compile Tiriri Scalper EA
         shell: pwsh
         run: |
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
-          $experts = "C:\MT5\MQL5\Experts"
-          $target = "$experts\TiririScalper.mq5"
           $editor = "C:\MT5\metaeditor64.exe"
-          $logPath = "$experts\TiririScalper.log"
+          $log = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.log"
+          $ex5 = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.ex5"
 
           if (!(Test-Path $source)) {
-            throw "TiririScalper.mq5 was not found in the repository."
+            throw "TiririScalper.mq5 was not found."
           }
 
-          New-Item -ItemType Directory -Force -Path $experts | Out-Null
-          Copy-Item $source $target -Force
+          Remove-Item $log,$ex5 -Force -ErrorAction SilentlyContinue
 
-          Write-Host "Compiling Tiriri Scalper..."
+          Write-Host "Starting MetaEditor compilation..."
 
-          $process = Start-Process -FilePath $editor -ArgumentList @("/compile:$target", "/log") -Wait -PassThru
+          $process = Start-Process -FilePath $editor -ArgumentList @("/compile:$source","/log") -Wait -PassThru
 
           Write-Host "MetaEditor exit code: $($process.ExitCode)"
 
-          if (!(Test-Path $logPath)) {
-            throw "MetaEditor did not create a compilation log."
+          if (!(Test-Path $log)) {
+            throw "Compilation log was not created."
           }
 
           Write-Host "Compilation report:"
-          Get-Content $logPath
+          Get-Content $log
 
-          $logText = Get-Content $logPath -Raw
+          $report = Get-Content $log -Raw
 
-          if ($logText -match "Result:\s*[1-9]\d*\s+errors") {
-            throw "EA compilation reported errors."
+          if ($report -match "Result:\s*[1-9]\d*\s+errors") {
+            throw "Compilation failed. Check the errors above."
           }
 
-          if ($logText -notmatch "Result:\s*0\s+errors") {
-            throw "Could not verify a successful compilation."
+          if ($report -notmatch "Result:\s*0\s+errors") {
+            throw "Successful compilation could not be confirmed."
           }
-
-          $ex5 = "$experts\TiririScalper.ex5"
 
           if (!(Test-Path $ex5)) {
-            throw "Compiled EX5 robot was not created."
+            throw "The EX5 robot file was not created."
           }
 
           if ((Get-Item $ex5).Length -le 0) {
-            throw "Compiled EX5 file is empty."
+            throw "The EX5 file is empty."
           }
 
-          Copy-Item $ex5 "$env:GITHUB_WORKSPACE\TiririScalper.ex5" -Force
-
           Write-Host "SUCCESS: Tiriri Scalper compiled."
-          Get-Item "$env:GITHUB_WORKSPACE\TiririScalper.ex5" | Select-Object Name, Length
+          Get-Item $ex5 | Select-Object Name,Length
 
       - name: Save compiled robot
         uses: actions/upload-artifact@v4
         with:
           name: Tiriri-Scalper-MT5
-          path: TiririScalper.ex5
+          path: mt5/TiririScalper.ex5
           if-no-files-found: error
