@@ -31,44 +31,98 @@ jobs:
             throw "MetaEditor installation was not found."
           }
 
-          Write-Host "MetaTrader 5 installed successfully."
+          Write-Host "MetaTrader 5 installation verified."
 
-      - name: Compile EA
+      - name: Compile EA and collect diagnostics
         shell: pwsh
         run: |
           $source = "$env:GITHUB_WORKSPACE\mt5\TiririScalper.mq5"
-          $target = "C:\MT5\MQL5\Experts\TiririScalper.mq5"
-          $editor = "C:\MT5\metaeditor64.exe"
           $experts = "C:\MT5\MQL5\Experts"
+          $target = "$experts\TiririScalper.mq5"
+          $logPath = "$experts\TiririScalper.log"
+          $editor = "C:\MT5\metaeditor64.exe"
 
+          Write-Host "Checking original source..."
           if (!(Test-Path $source)) {
-            throw "TiririScalper.mq5 source file was not found."
+            throw "Original EA source file is missing."
           }
+
+          Get-Item $source | Select-Object FullName, Length
 
           New-Item -ItemType Directory -Force -Path $experts | Out-Null
           Copy-Item $source $target -Force
 
-          Write-Host "Starting MetaEditor compilation..."
+          Write-Host "Checking copied source..."
+          if (!(Test-Path $target)) {
+            throw "EA source was not copied to the MT5 Experts folder."
+          }
 
-          $arguments = "/compile:`"$target`" /log"
-          $process = Start-Process -FilePath $editor -ArgumentList $arguments -Wait -PassThru
+          Get-Item $target | Select-Object FullName, Length
+
+          Write-Host "Starting MetaEditor..."
+          $process = Start-Process -FilePath $editor -ArgumentList @("/compile:$target", "/log") -Wait -PassThru
 
           Write-Host "MetaEditor exit code: $($process.ExitCode)"
 
-          Write-Host "Checking compiled files..."
+          Write-Host "Checking source folder after compilation..."
+          Get-ChildItem $experts -Force | Select-Object Name, Length, LastWriteTime
 
-          Get-ChildItem $experts -Force | Select-Object Name, Length
-
-          $ex5 = Get-ChildItem "C:\MT5" -Recurse -Filter "TiririScalper.ex5" -ErrorAction SilentlyContinue | Select-Object -First 1
-
-          if (!$ex5) {
-            throw "Compiled EX5 file was not found. Compilation needs further investigation."
+          Write-Host "Checking expected compilation log..."
+          if (Test-Path $logPath) {
+            Write-Host "Compilation log found:"
+            Get-Content $logPath
+          }
+          else {
+            Write-Host "Expected compilation log not found."
           }
 
-          Write-Host "SUCCESS: Compiled robot found."
-          Write-Host $ex5.FullName
+          Write-Host "Searching for compiled EA and logs..."
+
+          $searchPaths = @(
+            "C:\MT5",
+            "$env:APPDATA\MetaQuotes",
+            "$env:LOCALAPPDATA\MetaQuotes",
+            "$env:TEMP",
+            "$env:RUNNER_TEMP",
+            "$env:GITHUB_WORKSPACE"
+          )
+
+          $foundFiles = @()
+
+          foreach ($folder in $searchPaths) {
+            if (Test-Path $folder) {
+              Write-Host "Searching: $folder"
+
+              $foundFiles += Get-ChildItem $folder -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object {
+                  $_.Name -eq "TiririScalper.ex5" -or
+                  $_.Name -eq "TiririScalper.log"
+                }
+            }
+          }
+
+          $foundFiles = $foundFiles | Sort-Object FullName -Unique
+
+          if ($foundFiles) {
+            $foundFiles | Select-Object FullName, Length, LastWriteTime
+          }
+          else {
+            Write-Host "No EA output files were found."
+          }
+
+          $ex5 = $foundFiles | Where-Object { $_.Name -eq "TiririScalper.ex5" } | Select-Object -First 1
+
+          if (!$ex5) {
+            if (Test-Path $logPath) {
+              Get-Content $logPath
+            }
+
+            throw "Compilation output is missing. Review the diagnostic information above."
+          }
 
           Copy-Item $ex5.FullName "$env:GITHUB_WORKSPACE\TiririScalper.ex5" -Force
+
+          Write-Host "Compiled EA copied to repository workspace."
 
       - name: Save compiled robot
         uses: actions/upload-artifact@v4
